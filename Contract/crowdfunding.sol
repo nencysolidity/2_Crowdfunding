@@ -1,88 +1,115 @@
-//SPDX-License-Identifier: UNLICENSED
-pragma solidity >=0.5.0 < 0.9.0;
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.31;
 
-contract CrowdFunding{
+contract CrowdFunding {
 
-     struct Request{
-        string description;
+    struct Request {
         address payable recipient;
-        uint value;
         bool completed;
-        uint noOfVoters;
-        mapping(address=>bool) voters;
-    }
-    
-    mapping(uint=>Request) public requests;
-    uint public numRequests;
-    mapping(address=>uint) public contributors; //contributors[msg.sender]=100
-    address public manager; 
-    uint public minimumContribution;
-    uint public deadline;
-    uint public target;
-    uint public raisedAmount;
-    uint public noOfContributors;
-    
-   
-     constructor(uint _target,uint _deadline){
-        target=_target;
-        deadline=block.timestamp+_deadline; //10sec + 3600sec (60*60)
-        minimumContribution=100 wei;
-        manager=msg.sender;
+        string description;
+        uint256 value;
+        uint256 noOfVoters;
+        mapping(address => bool) voters;
     }
 
-    modifier onlyManager(){
-        require(msg.sender==manager,"Only manager can call this function");
+   event ContributionReceived(address indexed contributor,uint256 amount);
+   event RequestCreated(uint256 indexed requestId, address indexed recipient,uint256 amount);
+   event PaymentMade( uint256 indexed requestId, address indexed recipient, uint256 amount);
+    
+
+    mapping(uint256 => Request) public  requests;
+    mapping(address => uint256) public contributors;
+
+    address public immutable manager;
+    uint256 public immutable target;
+    uint256 public immutable deadline;
+
+    uint256 public constant MINIMUM_CONTRIBUTION = 100 wei;
+
+    uint256 public raisedAmount;
+    uint256 public noOfContributors;
+    uint256 public numRequests;
+
+    constructor( uint256 _target, uint256 _deadline) {
+        manager = msg.sender;
+        target = _target;
+        deadline = block.timestamp + _deadline;
+    }
+
+    modifier onlyManager() {
+        require( msg.sender == manager, "Only manager");
         _;
     }
-    function createRequests(string memory _description,address payable _recipient,uint _value) public onlyManager{
-        Request storage newRequest = requests[numRequests];
-        numRequests++;
-        newRequest.description=_description;
-        newRequest.recipient=_recipient;
-        newRequest.value=_value;
-        newRequest.completed=false;
-        newRequest.noOfVoters=0;
-    }
-    
-    function contribution() public payable{
-        require(block.timestamp < deadline,"Deadline has passed");
-        require(msg.value >=minimumContribution,"Minimum Contribution is not met");
-        
-        if(contributors[msg.sender]==0){
+
+    function contribute() external payable {
+        require( block.timestamp < deadline, "Deadline passed");
+        require( msg.value >= MINIMUM_CONTRIBUTION, "Too little ETH");
+       
+        if (contributors[msg.sender] == 0) {
             noOfContributors++;
         }
-        contributors[msg.sender]+=msg.value;
-        raisedAmount+=msg.value;
+        contributors[msg.sender] += msg.value;
+        raisedAmount += msg.value;
+
+        emit ContributionReceived(  msg.sender, msg.value );
     }
 
-    function getContractBalance() public view returns(uint){
+    function createRequest( string calldata _description, address payable _recipient, uint256 _value) external onlyManager {
+      uint256 id = numRequests;
+      Request storage request = requests[id];
+
+        request.description = _description;
+        request.recipient = _recipient;
+        request.value = _value;
+
+        emit RequestCreated(id, _recipient, _value);
+        numRequests++;
+    }
+
+    function voteRequest( uint256 _requestNo) external {
+
+        require( _requestNo < numRequests, "Invalid request" );
+        require( contributors[msg.sender] > 0, "Not contributor");
+        Request storage request = requests[_requestNo];
+        require(!request.voters[msg.sender], "Already voted");
+       
+       request.voters[msg.sender] = true;
+        request.noOfVoters++;
+    }
+
+    function makePayment(uint256 _requestNo) external onlyManager {
+    require( _requestNo < numRequests, "Invalid request");
+    require( raisedAmount >= target, "Target not reached" );
+
+    Request storage request = requests[_requestNo];
+
+    require(!request.completed, "Already completed" );
+
+        require( request.noOfVoters > noOfContributors / 2, "Not approved" );
+        request.completed = true;
+        (bool success, ) = request.recipient.call{ value: request.value }("");
+
+        require(success, "Transfer not possible");
+
+        emit PaymentMade( _requestNo, request.recipient, request.value );
+        }
+
+    // function refund() external {
+    //     require( block.timestamp > deadline, "Deadline active");
+    //     require(raisedAmount < target, "Target reached");
+
+    //     uint256 amount = contributors[msg.sender];
+
+    //     require( amount > 0, "No contribution");
+
+    //     delete contributors[msg.sender];
+
+    //     (bool success, ) = payable(msg.sender).call{ value: amount }("");
+    //      require(success, "Refund not possible");
+    // }
+
+    function getContractBalance() external view returns (uint256)
+    {
         return address(this).balance;
-    }
-
-    function refund() public{
-        require(block.timestamp>deadline && raisedAmount< target, "Refund Can Only Be Performed when Target has not been achieved");
-        require(contributors[msg.sender]>0,"Only contributor can perform this action");
-        (bool sent, ) = payable(msg.sender).call{value: contributors[msg.sender]}("");
-        require(sent, "Refund not possible");
-        contributors[msg.sender]==0;
-    }
-     
-
-    function voteRequest(uint _requestNo) public{
-        require(contributors[msg.sender]>0,"YOu must be contributor");
-        Request storage thisRequest=requests[_requestNo];
-        require(thisRequest.voters[msg.sender]==false,"You have already voted");
-        thisRequest.voters[msg.sender]=true;
-        thisRequest.noOfVoters++;
-    }
-
-    function makePayment(uint _requestNo) public onlyManager{
-        require(raisedAmount>=target,"Target is yet to reach.");
-        Request storage thisRequest=requests[_requestNo];
-        require(thisRequest.completed==false,"The request has been completed");
-        require(thisRequest.noOfVoters > noOfContributors/2,"Majority does not support");
-        (bool success, ) = thisRequest.recipient.call{value: thisRequest.value}("");
-        require(success, "Payment not done");
-        thisRequest.completed=true;
     }
 }
