@@ -2,7 +2,7 @@
 
 This is a Solidity‑based decentralized crowdfunding smart contract that enables contributors to fund a campaign, vote on spending requests, and approve payments transparently on-chain.
 
-## **Contract Features 
+## **Contract Features**
 
 - Campaign funding with ETH contributions
 - Funding target and deadline tracking
@@ -13,7 +13,7 @@ This is a Solidity‑based decentralized crowdfunding smart contract that enable
 - Refund support when funding target is not reached.
 
 
-## **Tech Stack
+## **Tech Stack**
 
 - Solidity ^0.8.31
 - Remix IDE
