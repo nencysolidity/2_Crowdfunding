@@ -20,12 +20,19 @@ This is a Solidity‑based decentralized crowdfunding smart contract that enable
 
 
 ## **Demo Flow**
+### Deployment
+The crowdfunding contract was deployed with:
+- Funding Target: 2 ETH
+- Campaign Duration: 1800 seconds
+Funding Phase
+Three contributors each contributed 1 ETH to the campaign, resulting in a total raised amount of 3 ETH.
+Spending Request
+The manager created two funding requests:
+- **Description**: Green Initiative **Requested Amount**: 10000 wei
+- **Description**: Youth Empowerment  **Requested Amount**: 1 ETH
+Voting
+Two contributors voted in favor of the spending request.
 
-1. Deployed the crowdfunding contract with a funding target of 2 ETH and a campaign duration of 30 minutes.
-2. Three contributor accounts funded the campaign by contributing 1 ETH each, resulting in a total of 3 ETH raised.
-3. The campaign manager created funding requests for:
-- Green Initiative
-- Youth Empowerment
 4. Contributors voted on the funding requests using the voteRequest() function.
 5. The Youth Empowerment request received majority approval from contributors.
 6. The campaign manager executed the approved request using the makePayment() function.
