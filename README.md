@@ -38,6 +38,7 @@ The manager created two funding requests:
 - The Youth Empowerment request received majority approval from contributors.
 
 ## Deployment Proof
+The 2_Remix_deployment_proof folder contains screenshots demonstrating contract deployment, campaign funding, request creation, voting, payment transaction and recipient balance verification.
 
 
 ### Approved Payment Transaction
