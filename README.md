@@ -24,19 +24,22 @@ This is a Solidity‑based decentralized crowdfunding smart contract that enable
 The crowdfunding contract was deployed with:
 - Funding Target: 2 ETH
 - Campaign Duration: 1800 seconds
+- 
 ### Funding Phase
 Three contributors each contributed 1 ETH to the campaign, resulting in a total raised amount of 3 ETH.
+
 ### Spending Request
 The manager created two funding requests:
 - **Description**: Green Initiative **Requested Amount**: 10000 wei
 - **Description**: Youth Empowerment  **Requested Amount**: 1 ETH
-- 
+  
 ### Voting
-Contributors voted on the funding requests using the voteRequest() function.
-The Youth Empowerment request received majority approval from contributors.
+- Contributors voted on the funding requests using the voteRequest() function.
+- The Youth Empowerment request received majority approval from contributors.
 
-6. The campaign manager executed the approved request using the makePayment() function.
-7. Funds were successfully transferred to the designated recipient account, verifying the complete crowdfunding workflow.
+### Approved Payment Transaction
+- The campaign manager executed the approved request using the makePayment() function.
+- Funds were successfully transferred to the designated recipient account, verifying the complete crowdfunding workflow.
 
 
 
